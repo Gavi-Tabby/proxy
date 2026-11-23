@@ -53,10 +53,10 @@ export const pixelBrushUi = (function () {
         tooltip: LANG('brush-pixel'),
         sizeSlider: {
             min: 0.5,
-            max: 100,
+            max: 25,
             exponent: 2,
             displayScale: 2, // radius displayed as diameter
-            decimals: 'adaptive',
+            decimals: 0,
         },
         opacitySlider: {
             min: 1 / 100,
@@ -76,6 +76,20 @@ export const pixelBrushUi = (function () {
         p.onSizeChange(brush.getSize());
         let sizeSlider: KlSlider;
         let opacitySlider: KlSlider;
+
+
+        const resetBrushButton = BB.el({
+            tagName: 'button',
+            className: 'px-box-toggle',
+            content: getIconSvg('reload-icon', {
+                width: 10,
+                height: 20,
+            }),
+            title: 'reset brush',
+            onClick: () => {
+                resetSize();
+            },
+        });
 
         const tipOptions = new Options<TPixelBrushTip>({
             optionArr: (['round', 'square'] as const).map((tip) => ({
@@ -161,8 +175,14 @@ export const pixelBrushUi = (function () {
             brush.setSize(size);
             brush.setSpacing(spacingSpline.interpolate(size) / size);
         }
+        function resetSize() {
+            brush.setSize(2);
+            brush.setSpacing(spacingSpline.interpolate(2) / 2);
+            sizeSlider.setValue(2);
+        }
 
         function init() {
+
             sizeSlider = new KlSlider({
                 label: LANG('brush-size'),
                 width: 200,
@@ -215,7 +235,7 @@ export const pixelBrushUi = (function () {
                     content: [
                         tipOptions.getElement(),
                         BB.el({
-                            content: [/*pressureSizeToggle*/],
+                            content: [/*resetBrushButton*/],
                             css: {
                                 display: 'flex',
                                 justifyContent: 'space-between',
@@ -253,6 +273,10 @@ export const pixelBrushUi = (function () {
         this.setSize = function (size) {
             setSize(size);
             sizeSlider.setValue(size * 2);
+        };
+        this.resetSize = function () {
+            setSize(2);
+            sizeSlider.setValue(2 * 2);
         };
         this.getOpacity = function () {
             return brush.getOpacity();

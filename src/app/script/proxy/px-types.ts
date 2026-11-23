@@ -212,6 +212,7 @@ export type TBrushUiInstance<GBrush> = {
     decreaseSize: (f: number) => void;
     getSize: () => number;
     setSize: (size: number) => void;
+    resetSize: () => void;
     getOpacity: () => number;
     setOpacity: (opacity: number) => void;
     setColor: (c: TRgb) => void;

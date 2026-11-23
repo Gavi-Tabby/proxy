@@ -351,7 +351,7 @@ export class SettingsUi {
                     tagName: 'a',
                     content: LANG('source-code'),
                     props: {
-                        href: 'https://klecks.org',
+                        href: 'https://github.com/gavi-tabby/proxy',
                         target: '_blank',
                     },
                 }),
