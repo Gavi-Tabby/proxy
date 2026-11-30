@@ -79,15 +79,19 @@ export const pixelBrushUi = (function () {
 
 
         const resetBrushButton = BB.el({
-            tagName: 'button',
-            className: 'px-box-toggle',
-            content: getIconSvg('reload-icon', {
-                width: 10,
-                height: 20,
-            }),
             title: 'reset brush',
+            content: getIconSvg('reset-button', {
+                width: 25,
+                height: 25,
+                color: 'var(--ui-on-bg-full-contrast)',
+                margin: '6',
+            }),
+            className: 'px-box-toggle px-box-toggle--custom-el',
             onClick: () => {
                 resetSize();
+            },
+            css: {
+                cursor: 'pointer',
             },
         });
 
@@ -179,6 +183,7 @@ export const pixelBrushUi = (function () {
             brush.setSize(2);
             brush.setSpacing(spacingSpline.interpolate(2) / 2);
             sizeSlider.setValue(2);
+            p.onSizeChange(2);
         }
 
         function init() {
@@ -193,6 +198,7 @@ export const pixelBrushUi = (function () {
                 onChange: (val) => {
                     setSize(val);
                     p.onSizeChange(val);
+                    console.log(val);
                 },
             });
             opacitySlider = new KlSlider({
@@ -235,7 +241,7 @@ export const pixelBrushUi = (function () {
                     content: [
                         tipOptions.getElement(),
                         BB.el({
-                            content: [/*resetBrushButton*/],
+                            content: [resetBrushButton],
                             css: {
                                 display: 'flex',
                                 justifyContent: 'space-between',
