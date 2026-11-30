@@ -267,12 +267,14 @@ export class KlApp {
         this.toolspaceScroller.updateUiState(this.uiLayout);
     }
 
+    private showGoofyLog: boolean = true;
+
     // ----------------------------------- public -----------------------------------
 
     constructor(p: TKlAppParams) {
         setupUnfocusOnClickService();
         this.embed = p.embed;
-        this.helpPath = p.helpPath ?? 'help.html';
+        this.helpPath = p.helpPath ?? '../../../help.html';
         // default 2048, unless your screen is bigger than that (that computer then probably has the horsepower for that)
         // but not larger than 4096 - a fairly arbitrary decision
         const maxCanvasSize = Math.min(
@@ -363,7 +365,7 @@ export class KlApp {
             const layerIndex = currentLayerIndex;
             this.pxCanvas.eraseLayer({
                 layerIndex,
-                useAlphaLock: layerIndex === 0 && !brushUiMap.eraserBrush.getIsTransparentBg(),
+                useAlphaLock: layerIndex === 0 && !true,
                 useSelection: !ignoreSelection,
             });
             showStatus &&
@@ -566,7 +568,7 @@ export class KlApp {
                 const layerIndex = currentLayerIndex;
                 this.pxCanvas.eraseLayer({
                     layerIndex,
-                    useAlphaLock: layerIndex === 0 && !brushUiMap.eraserBrush.getIsTransparentBg(),
+                    useAlphaLock: layerIndex === 0 && !true,
                     useSelection: true,
                 });
                 this.statusOverlay.out(
@@ -995,13 +997,10 @@ export class KlApp {
                     event.preventDefault();
                     currentBrushUi.toggleEraser?.();
                 } else if (comboStr === 'e' && !isRepeat) {
-                    event.preventDefault();
-                    applyUncommitted();
-                    this.toolspaceToolRow.setActive('brush');
-                    this.easel.setTool('brush');
-                    mainTabRow?.open('brush');
-                    updateMainTabVisibility();
-                    brushTabRow.open('eraserBrush');
+                    if (this.showGoofyLog) {
+                        console.log("HEHE! I got rid of pressing [E] to open eraser >:P");
+                        this.showGoofyLog = false;
+                    }
                 }
                 if (comboStr === 'b' && !isRepeat) {
                     event.preventDefault();

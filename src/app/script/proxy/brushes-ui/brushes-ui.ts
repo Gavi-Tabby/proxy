@@ -20,7 +20,7 @@ export const BRUSHES_UI = {
     pixelBrush: pixelBrushUi,
     // chemyBrush: chemyBrushUi,
     // smudgeBrush: smudgeBrushUi,
-    // eraserBrush: eraserBrushUi,
+    eraserBrush: eraserBrushUi,
 } satisfies Record<string, TBrushUi<any>>;
 
 export type TBrushId = keyof typeof BRUSHES_UI;

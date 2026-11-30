@@ -53,7 +53,7 @@ export const pixelBrushUi = (function () {
         tooltip: LANG('brush-pixel'),
         sizeSlider: {
             min: 0.5,
-            max: 25,
+            max: 100,
             exponent: 2,
             displayScale: 2, // radius displayed as diameter
             decimals: 0,

@@ -129,7 +129,7 @@ export class ToolspaceTopRow {
             });
         const helpButton = createButton({
             onClick: p.onHelp,
-            title: LANG('help'),
+            title: 'm',
             content: getIconSvg('help', {
                 width: 24,
                 height: 24,
@@ -144,8 +144,7 @@ export class ToolspaceTopRow {
             newButton.el,
             importButton.el,
             saveButton.el,
-            shareButton ? shareButton.el : undefined,
-            helpButton.el,
+            shareButton.el,
         ]);
     }
 

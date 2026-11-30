@@ -99,11 +99,11 @@ export const eraserBrushUi = (function () {
             );
 
             const transparencyToggle = new Checkbox({
-                init: false,
+                init: true,
                 label: LANG('brush-eraser-transparent-bg'),
                 callback: function (b) {
                     isTransparentBg = b;
-                    brush.setTransparentBG(b);
+                    brush.setTransparentBG(true);
                 },
                 css: {
                     marginTop: 10,
