@@ -79,7 +79,7 @@ export const pixelBrushUi = (function () {
 
 
         const resetBrushButton = BB.el({
-            title: 'reset brush',
+            title: 'Reset Brush Size',
             content: getIconSvg('reset-button', {
                 width: 25,
                 height: 25,

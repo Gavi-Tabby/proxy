@@ -9,6 +9,20 @@ import newImageImg from 'url:/src/app/img/ui/new-image.png';
 import importImg from 'url:/src/app/img/ui/import.png';
 import exportImg from 'url:/src/app/img/ui/export.png';
 const shareImg = getIconUrl('reload-icon');
+
+let stopSendingTheSameConsoleLog = false;
+
+/**
+ * a function that does nothing ¯\_(ツ)_/¯
+ */
+
+function doNothing(): void {
+    if (!stopSendingTheSameConsoleLog) {
+        console.log("hallo I am a button that does nothing, ohhohoho!");
+        stopSendingTheSameConsoleLog = !stopSendingTheSameConsoleLog;
+    }
+}
+
 /**
  * Topmost row of buttons in toolspace (with the app logo)
  */
@@ -47,8 +61,8 @@ export class ToolspaceTopRow {
         } {
             const padding = 6 + (p.extraPadding ? p.extraPadding : 0);
             const el = BB.el({
-                className: 'toolspace-row-button nohighlight',
-                title: p.title,
+                className: p.title != 'spacer' ? 'toolspace-row-button nohighlight' : '',
+                title: p.title != 'spacer' ? p.title : '',
                 onClick: p.onClick,
                 css: {
                     padding: p.contain ? padding + 'px 0' : '',
@@ -76,7 +90,9 @@ export class ToolspaceTopRow {
                 // because :hover causes problems w touch
                 target: el,
                 onEnterLeave: function (isOver) {
-                    el.classList.toggle('toolspace-row-button-hover', isOver);
+                    if (p.title != 'spacer') {
+                        el.classList.toggle('toolspace-row-button-hover', isOver);
+                    }
                 },
             });
             return {
@@ -128,9 +144,11 @@ export class ToolspaceTopRow {
                 darkInvert: true,
             });
         const helpButton = createButton({
-            onClick: p.onHelp,
-            title: 'm',
-            content: getIconSvg('help', {
+            onClick: () => {
+                doNothing();
+            },
+            title: 'spacer',
+            content: getIconSvg('empty-svg-of-despair', {
                 width: 24,
                 height: 24,
                 margin: '0 auto',
@@ -144,6 +162,7 @@ export class ToolspaceTopRow {
             newButton.el,
             importButton.el,
             saveButton.el,
+            helpButton.el,
             shareButton.el,
         ]);
     }

@@ -194,14 +194,14 @@ export class ProjectViewport {
 
         this.ctx.save();
 
-        const isImageSmoothingEnabled =
+        const isImageSmoothingEnabled = 
             !isPixelatedZoomEnabled() &&
             absRenderedScaleX < 4 &&
             (absRenderedScaleX !== 1 || renderedTransform.angleDeg !== 0);
-        this.ctx.imageSmoothingEnabled = isImageSmoothingEnabled;
-        if (isImageSmoothingEnabled) {
-            this.ctx.imageSmoothingQuality = 'low';
-        }
+        this.ctx.imageSmoothingEnabled = false; //isImageSmoothingEnabled;
+        // if (isImageSmoothingEnabled) {
+        //     this.ctx.imageSmoothingQuality = 'low';
+        // }
 
         // draw background
         if (this.background === 'checker') {

@@ -147,7 +147,7 @@ export class SettingsUi {
         css(pixelatedZoomToggle.getElement(), {
             marginTop: 15,
         });
-        this.rootEl.append(pixelatedZoomToggle.getElement());
+        //this.rootEl.append(pixelatedZoomToggle.getElement());
 
         // ---- save reminder ----
         if (saveReminder) {
