@@ -1,5 +1,10 @@
 Original code made by bitbof at <a href="https://klecks.org">klecks.org</a>
 
+# Warning!
+if you want to make this back into a localhost app/local site, remove the following from package.json:
+    `name`, `description`, `version`, `main` and `auther`
+    **DO NOT REMOVE `type: module`**
+
 # Changes
 - Larger canvas size
     - can go to 4096x4096 (may cause issues with image storage and recovery due to exessive sizes)
