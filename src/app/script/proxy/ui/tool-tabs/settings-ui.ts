@@ -107,7 +107,7 @@ export class SettingsUi {
                 ['light', themeToLabel('light')],
                 ['dark', themeToLabel('dark')],
             ],
-            initValue: THEME.getStoredTheme() || 'auto',
+            initValue: THEME.getStoredTheme() || 'dark',
             onChange: (val): void => {
                 THEME.setStoredTheme(val === 'auto' ? undefined : val);
             },
@@ -126,13 +126,15 @@ export class SettingsUi {
             parent: this.rootEl,
             content: [
                 BB.el({
-                    content: LANG('settings-theme') + ':',
+                    content: [
+                        "Dark mode saves power! [icon]",
+                    ],
                     css: {
                         marginRight: 5,
                         marginBottom: 2,
                     },
                 }),
-                themeSelect.getElement(),
+                // themeSelect.getElement(),
             ],
             css: {
                 marginTop: 15,

@@ -1,10 +1,16 @@
 {
+  "name": "proxy-electron-bypass",
+  "version": "1.2.0",
+  "description": "A bypass because my fuck ass school block goddamn LOCALHOST.",
+  "main":"src/index.html",
+  "author": "GavvTabb",
   "type": "module",
   "browserslist": [
     "defaults and fully supports es6-module",
     "last 6 iOS major versions"
   ],
   "scripts": {
+    "electron": "electron .",
     "start": "parcel serve src/index.html --no-cache",
     "build": "parcel build src/index.html src/help.html --public-url .",
     "build:embed": "parcel build src/embed.ts src/help.html --public-url .",
@@ -19,6 +25,7 @@
     "@parcel/transformer-sass": "2.16.4",
     "ag-psd": "28.3.1",
     "buffer": "6.0.3",
+    "electron": "^45.5.0",
     "js-beautify": "1.15.4",
     "json5": "2.2.3",
     "parcel": "2.16.4",
@@ -26,6 +33,6 @@
     "transformation-matrix": "3.1.0"
   },
   "devDependencies": {
-    "csstype": "^3.2.3"
+    "csstype": "^3.2.4"
   }
 }
