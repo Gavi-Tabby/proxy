@@ -2,65 +2,205 @@ import { getIconSvg } from '../../icon/icon';
 import { BB } from '../../bb/bb';
 import { BRUSHES } from '../brushes/brushes';
 import { EVENT_RES_MS } from './brushes-consts';
+import { createEraserToggle, createLockAlphaToggle } from '../ui/components/create-brush-toggles';
 import { KlSlider } from '../ui/components/px-slider';
 import { createPenPressureToggle } from '../ui/components/create-pen-pressure-toggle';
-import { Checkbox } from '../ui/components/checkbox';
 import { TBrushUi } from '../px-types';
 import { LANG, LANGUAGE_STRINGS } from '../../language/language';
-import { EraserBrush } from '../brushes/eraser-brush';
+import { Options } from '../ui/components/options';
+import { PixelBrush, TPixelBrushTip } from '../brushes/pixel-brush';
+import { getPixelDiscHalfWidths } from '../brushes/pixel-brush-disc';
+import {
+    DEFAULT_PIXEL_PATTERNS,
+    loadCustomPixelPatterns,
+    saveCustomPixelPatterns,
+    TPixelPattern,
+} from '../brushes/pixel-brush-patterns';
+import { PixelPatternPicker } from '../ui/components/pixel-pattern-picker';
+import { showPixelPatternDialog } from '../ui/modals/show-pixel-pattern-dialog';
+import { showError } from '../ui/modals/base/show-modal';
+
+function createTipPreview(tip: TPixelBrushTip): HTMLElement {
+    // drawn at 1x, displayed at 3x -> crisp pixels. odd scale, so it can be centered in odd sized option
+    const size = 7;
+    const scale = 3;
+    const canvas = BB.canvas(size, size);
+    const ctx = BB.ctx(canvas);
+    if (tip === 'round') {
+        getPixelDiscHalfWidths(size).forEach((halfWidth, y) => {
+            ctx.fillRect(size / 2 - halfWidth, y, halfWidth * 2, 1);
+        });
+    } else {
+        ctx.fillRect(0, 0, size, size);
+    }
+    return BB.el({
+        className: 'dark-invert',
+        css: {
+            // option size stays the same (35)
+            width: size * scale,
+            height: size * scale,
+            margin: 7,
+            backgroundImage: 'url(' + canvas.toDataURL('image/png') + ')',
+            backgroundSize: `${size * scale}px ${size * scale}px`,
+            imageRendering: 'pixelated',
+        },
+    });
+}
 
 export const eraserBrushUi = (function () {
     const brushInterface = {
-        image: getIconSvg('brush-eraser'),
-        tooltip: LANG('eraser') + ' [E]',
+        image: getIconSvg('brush-pixel'),
+        tooltip: LANG('brush-pixel'),
         sizeSlider: {
             min: 0.5,
-            max: 200,
+            max: 100,
             exponent: 2,
             displayScale: 2, // radius displayed as diameter
-            decimals: 'adaptive',
+            decimals: 0,
         },
         opacitySlider: {
             min: 1 / 100,
             max: 1,
             displayScale: 100,
         },
-    } as TBrushUi<EraserBrush>;
+    } as TBrushUi<PixelBrush>;
 
     LANGUAGE_STRINGS.subscribe(() => {
-        brushInterface.tooltip = LANG('eraser') + ' [E]';
+        brushInterface.tooltip = LANG('eraser');
     });
 
     brushInterface.Ui = function (p) {
         const div = document.createElement('div'); // the gui
-        const brush = new BRUSHES.EraserBrush();
+        const brush = new BRUSHES.PixelBrush();
+        brush.setIsEraser(true);
         brush.setHistory(p.pxHistory);
         p.onSizeChange(brush.getSize());
-
         let sizeSlider: KlSlider;
         let opacitySlider: KlSlider;
-        let isTransparentBg = false;
+
+
+        const resetBrushButton = BB.el({
+            title: 'Reset Brush Size',
+            content: getIconSvg('reset-button', {
+                width: 25,
+                height: 25,
+                color: 'var(--ui-on-bg-full-contrast)',
+                margin: '6',
+            }),
+            className: 'px-box-toggle px-box-toggle--custom-el',
+            onClick: () => {
+                resetSize();
+            },
+            css: {
+                cursor: 'pointer',
+            },
+        });
+
+        const tipOptions = new Options<TPixelBrushTip>({
+            optionArr: (['round', 'square'] as const).map((tip) => ({
+                id: tip,
+                label: createTipPreview(tip),
+                title: LANG(tip === 'round' ? 'brush-pen-circle' : 'brush-pen-square'),
+            })),
+            initId: brush.getTip(),
+            onChange: (tip) => {
+                brush.setTip(tip);
+                p.onConfigChange();
+            },
+        });
+
+        const lockAlphaToggle = createLockAlphaToggle(brush.getLockAlpha(), (b) => {
+            brush.setLockAlpha(b);
+        });
+
+        // patterns: defaults + the user's own. Identified by index, custom ones come after defaults.
+        let customPatterns: TPixelPattern[] = loadCustomPixelPatterns();
+        const getPatterns = (): TPixelPattern[] => [...DEFAULT_PIXEL_PATTERNS, ...customPatterns];
+        const selectPattern = (index: number): void => {
+            brush.setPattern(getPatterns()[index]);
+        };
+        const updateCustomPatterns = (patterns: TPixelPattern[], selectedIndex: number): void => {
+            customPatterns = patterns;
+            saveCustomPixelPatterns(customPatterns);
+            patternPicker.setPatterns(getPatterns(), selectedIndex);
+            selectPattern(selectedIndex);
+        };
+        const patternPicker = new PixelPatternPicker({
+            patterns: getPatterns(),
+            selectedIndex: 0, // solid
+            onSelect: selectPattern,
+            onClickSelected: (index) => {
+                const customIndex = index - DEFAULT_PIXEL_PATTERNS.length;
+                if (customIndex < 0) {
+                    showError(LANG('brush-pixel-pattern-edit-default-error'));
+                    return;
+                }
+                showPixelPatternDialog({
+                    pattern: customPatterns[customIndex],
+                    onOk: (pattern) => {
+                        updateCustomPatterns(
+                            customPatterns.map((item, i) => (i === customIndex ? pattern : item)),
+                            index,
+                        );
+                    },
+                    onDelete: () => {
+                        updateCustomPatterns(
+                            customPatterns.filter((_, i) => i !== customIndex),
+                            0, // solid
+                        );
+                    },
+                });
+            },
+            onAdd: () => {
+                showPixelPatternDialog({
+                    // new patterns start fully filled
+                    pattern: { width: 4, height: 4, data: new Array<number>(16).fill(1) },
+                    onOk: (pattern) => {
+                        const patterns = [...customPatterns, pattern];
+                        updateCustomPatterns(
+                            patterns,
+                            DEFAULT_PIXEL_PATTERNS.length + patterns.length - 1,
+                        );
+                    },
+                });
+            },
+            css: { marginTop: 10 },
+        });
+
+        const spacingSpline = new BB.SplineInterpolator([
+            [0.5, 0.45],
+            [100, 4],
+        ]);
 
         function setSize(size: number) {
             brush.setSize(size);
+            brush.setSpacing(spacingSpline.interpolate(size) / size);
+        }
+        function resetSize() {
+            brush.setSize(2);
+            brush.setSpacing(spacingSpline.interpolate(2) / 2);
+            sizeSlider.setValue(2);
+            p.onSizeChange(2);
         }
 
         function init() {
+
             sizeSlider = new KlSlider({
                 label: LANG('brush-size'),
-                width: 225,
+                width: 250,
                 height: 30,
                 ...brushInterface.sizeSlider,
-                value: 30,
+                value: brush.getSize(),
                 eventResMs: EVENT_RES_MS,
                 onChange: (val) => {
                     setSize(val);
                     p.onSizeChange(val);
+                    console.log(val);
                 },
             });
             opacitySlider = new KlSlider({
                 label: LANG('opacity'),
-                width: 225,
+                width: 250,
                 height: 30,
                 ...brushInterface.opacitySlider,
                 value: brushInterface.opacitySlider.max,
@@ -71,16 +211,23 @@ export const eraserBrushUi = (function () {
                 },
             });
 
-            const pressureSizeToggle = createPenPressureToggle(true, function (b) {
+            const pressureSizeToggle = createPenPressureToggle(false, function (b) {
                 brush.sizePressure(b);
-            });
-            const pressureOpacityToggle = createPenPressureToggle(false, function (b) {
-                brush.opacityPressure(b);
             });
 
             div.append(
                 BB.el({
-                    content: [sizeSlider.getElement(), pressureSizeToggle],
+                    content: ["Caution: this is the eraser brush."],
+                    css: {
+                        color: 'var(--active-highlight-color)',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        marginBottom: 10,
+                    },
+                }),
+                BB.el({
+                    content: [sizeSlider.getElement()],
                     css: {
                         display: 'flex',
                         justifyContent: 'space-between',
@@ -89,28 +236,35 @@ export const eraserBrushUi = (function () {
                     },
                 }),
                 BB.el({
-                    content: [opacitySlider.getElement(), pressureOpacityToggle],
+                    content: [opacitySlider.getElement()/*, pressureSizeToggle*/],
                     css: {
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
+                        marginBottom: 10,
                     },
                 }),
+                BB.el({
+                    content: [
+                        tipOptions.getElement(),
+                        BB.el({
+                            content: [resetBrushButton],
+                            css: {
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                gap: 4,
+                            },
+                        }),
+                    ],
+                    css: {
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        marginTop: 10,
+                    },
+                }),
+                patternPicker.getElement(),
             );
-
-            const transparencyToggle = new Checkbox({
-                init: true,
-                label: LANG('brush-eraser-transparent-bg'),
-                callback: function (b) {
-                    isTransparentBg = b;
-                    brush.setTransparentBG(true);
-                },
-                css: {
-                    marginTop: 10,
-                },
-                name: 'transparency-toggle',
-            });
-            div.append(transparencyToggle.getElement());
         }
 
         init();
@@ -125,24 +279,31 @@ export const eraserBrushUi = (function () {
                 sizeSlider.changeSliderValue(-f);
             }
         };
+
         this.getSize = function () {
             return brush.getSize();
         };
         this.setSize = function (size) {
             setSize(size);
-            sizeSlider.setValue(size);
+            sizeSlider.setValue(size * 2);
+        };
+        this.resetSize = function () {
+            setSize(2);
+            sizeSlider.setValue(2 * 2);
         };
         this.getOpacity = function () {
             return brush.getOpacity();
         };
         this.setOpacity = function (opacity) {
             brush.setOpacity(opacity);
-            opacitySlider.setValue(opacity);
+            opacitySlider.setValue(opacity * 100);
         };
-        this.setColor = function () {};
 
+        this.setColor = function (c) {
+            brush.setColor(c);
+        };
         this.setLayer = function (layer) {
-            brush.setLayer(layer);
+            brush.setContext(layer.context);
         };
         this.startLine = function (x, y, p) {
             brush.startLine(x, y, p);
@@ -156,16 +317,18 @@ export const eraserBrushUi = (function () {
         this.getBrush = function () {
             return brush;
         };
-        this.getIsTransparentBg = function () {
-            return isTransparentBg;
-        };
         this.isDrawing = function () {
             return brush.isDrawing();
+        };
+        this.freeResources = () => {
+            brush.freeResources();
+        };
+        this.toggleEraser = () => {
+            brush.setIsEraser(true);
         };
         this.getElement = function () {
             return div;
         };
-    } as TBrushUi<EraserBrush>['Ui'];
-
+    } as TBrushUi<PixelBrush>['Ui'];
     return brushInterface;
 })();

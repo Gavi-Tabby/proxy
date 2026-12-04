@@ -85,6 +85,7 @@ const toolTextImg = getIconUrl('tool-text');
 const toolShapeImg = getIconUrl('tool-shape');
 const toolSelectImg = getIconUrl('tool-select');
 const tabSettingsImg = getIconUrl('tab-settings');
+const tabInfoImg = getIconUrl('proxima-logo');
 const tabLayersImg = getIconUrl('tab-layers');
 const tabEditImg = getIconUrl('tab-edit');
 importFilters();
@@ -267,14 +268,12 @@ export class KlApp {
         this.toolspaceScroller.updateUiState(this.uiLayout);
     }
 
-    private showGoofyLog: boolean = true;
-
     // ----------------------------------- public -----------------------------------
 
     constructor(p: TKlAppParams) {
         setupUnfocusOnClickService();
         this.embed = p.embed;
-        this.helpPath = p.helpPath ?? '../../../help.html';
+        this.helpPath = p.helpPath ?? 'help.html';
         // default 2048, unless your screen is bigger than that (that computer then probably has the horsepower for that)
         // but not larger than 4096 - a fairly arbitrary decision
         const maxCanvasSize = Math.min(
@@ -365,7 +364,7 @@ export class KlApp {
             const layerIndex = currentLayerIndex;
             this.pxCanvas.eraseLayer({
                 layerIndex,
-                useAlphaLock: layerIndex === 0 && !true,
+                useAlphaLock: layerIndex === 0 && !brushUiMap.eraserBrush.getIsTransparentBg(),
                 useSelection: !ignoreSelection,
             });
             showStatus &&
@@ -568,7 +567,7 @@ export class KlApp {
                 const layerIndex = currentLayerIndex;
                 this.pxCanvas.eraseLayer({
                     layerIndex,
-                    useAlphaLock: layerIndex === 0 && !true,
+                    useAlphaLock: layerIndex === 0 && !brushUiMap.eraserBrush.getIsTransparentBg(),
                     useSelection: true,
                 });
                 this.statusOverlay.out(
@@ -997,10 +996,13 @@ export class KlApp {
                     event.preventDefault();
                     currentBrushUi.toggleEraser?.();
                 } else if (comboStr === 'e' && !isRepeat) {
-                    if (this.showGoofyLog) {
-                        console.log("HEHE! I got rid of pressing [E] to open eraser >:P");
-                        this.showGoofyLog = false;
-                    }
+                    event.preventDefault();
+                    applyUncommitted();
+                    this.toolspaceToolRow.setActive('brush');
+                    this.easel.setTool('brush');
+                    mainTabRow?.open('brush');
+                    updateMainTabVisibility();
+                    brushTabRow.open('eraserBrush');
                 }
                 if (comboStr === 'b' && !isRepeat) {
                     event.preventDefault();
@@ -1597,6 +1599,7 @@ export class KlApp {
                     doLockAlpha: shapeUi.getDoLockAlpha(),
                 };
                 if (shapeUi.getShape() === 'line') {
+                    // betamarker
                     shapeObj.strokeRgb = this.pxColorSlider.getColor();
                     shapeObj.lineWidth = shapeUi.getLineWidth();
                     shapeObj.isAngleSnap = shapeUi.getIsSnap() || keyListener.isPressed('shift');
@@ -1621,6 +1624,10 @@ export class KlApp {
                     this.pxCanvas.setComposite(layerIndex, {
                         draw: (ctx) => {
                             KL.drawShape(ctx, shapeObj, selectionPath);
+                            if (shapeUi.getShape() === 'ellipse' || shapeObj.type === 'ellipse') {
+                                // doesn't work.
+                                showError("Warning! The Ellipse tool is not pixelated!\nuse at your own risk."); 
+                            }
                         },
                     });
                 }
@@ -1957,6 +1964,7 @@ export class KlApp {
             saveReminder: this.saveReminder,
             customAbout: p.aboutEl,
         });
+        const infoUi = new KL.InfoUi();
 
         mainTabRow = new KL.TabRow({
             initialId: 'brush',
@@ -2107,6 +2115,20 @@ export class KlApp {
                     },
                 },
                 {
+                    id: 'info',
+                    title: 'info',
+                    image: tabInfoImg,
+                    onOpen: () => {
+                        infoUi.getElement().style.display = 'block';
+                    },
+                    onClose: () => {
+                        infoUi.getElement().style.display = 'none';
+                    },
+                    css: {
+                        minWidth: 45,
+                    },
+                },
+                {
                     id: 'file',
                     label: LANG('tab-file'),
                     isVisible: !!fileUi,
@@ -2125,7 +2147,7 @@ export class KlApp {
                         fileUi.setIsVisible(false);
                     },
                     css: {
-                        padding: '0 7px',
+                        minWidth: 45,
                     },
                 },
                 {
@@ -2171,6 +2193,7 @@ export class KlApp {
             editUi.getElement(),
             fileUi ? fileUi.getElement() : undefined,
             settingsUi.getElement(),
+            infoUi.getElement(),
             BB.el({
                 css: {
                     height: 10, // a bit of spacing at the bottom

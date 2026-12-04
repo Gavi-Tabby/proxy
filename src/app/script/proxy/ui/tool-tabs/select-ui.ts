@@ -17,6 +17,28 @@ const modeSelectImg = getIconUrl('select-mode-select');
 const modeMoveImg = getIconUrl('select-mode-move');
 const duplicateLayerImg = getIconUrl('duplicate-layer');
 const warpImg = getIconUrl('select-transform-warp');
+const sourceImg = '<img src="' + getIconUrl('select-top-left') + '" alt="SourceImg" width=8></img>';
+const endImg = '<img src="' + getIconUrl('select-bottom-right') + '" alt="endImg" width=8></img>';
+
+const colors = {
+    "width": "#ff9300",
+    "height": "#ad00ff",
+    "x": "#ff0025",
+    "y": "#0023ff",
+"top_l": "#3aeb7e",
+    "bot_r": "#ff0078" // activeHighlightColor
+}
+
+/**
+ * turns text and a color input into a span tag for HTML
+ * @param color color (hexcode) 
+ * @param text text (string)
+ * @returns the span tag
+ */
+
+function toSpan(text: String, color: String) {
+    return `<span style="color: ${color};">${text}</span>`
+}
 
 export type TSelectUiParams = {
     // return false to reject mode-change
@@ -587,10 +609,21 @@ export class SelectUi {
     }
 
     setFreeTransformTransformation(transform: TFreeTransform): void {
-        const x = BB.round(transform.x, 0);
-        const y = BB.round(transform.y, 0);
+        // marker for later: alphabet
+        const x = BB.round(transform.x, 2);
+        const y = BB.round(transform.y, 2);
+        const height = BB.round(transform.height, 0);
+        const width = BB.round(transform.width, 0);
+
+        const toprightCorner_X = x - (width*0.5);
+        const toprightCorner_Y = y - (height*0.5);
+        const bottomleftCorner_X = x + (width*0.5);
+        const bottomleftCorner_Y = y + (height*0.5);
+
         const rotation = BB.round(transform.angleDeg, 0);
-        this.positionOutput.innerText = `X:${x} Y:${y} ${LANG('filter-transform-rotation')}:${rotation}°`;
+        this.positionOutput.innerHTML = toSpan(`${sourceImg}: (${toprightCorner_X}, ${toprightCorner_Y})`, colors["top_l"]) + ", " + toSpan(`${endImg}: (${bottomleftCorner_X}, ${bottomleftCorner_Y})`, colors["bot_r"]) + "<br>" +
+        toSpan(`${LANG('width')}: ${width}`, colors["width"]) + ", " + toSpan(`${LANG('height')}: ${height}`, colors["height"])
+        + "<br>" + toSpan(`X: ${x}`, colors["x"]) + ", " + toSpan(`Y: ${y}`, colors["y"]) + ", " + toSpan(`${LANG('filter-transform-rotation')}: ${rotation}°`, colors["top_l"]);
     }
 
     setShowTransparentBackgroundToggle(show: boolean): void {

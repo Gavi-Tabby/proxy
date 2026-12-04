@@ -38,6 +38,7 @@ export const FILTER_LIB: {
         getDialog: null,
         apply: null,
         inEmbed: true,
+        darkNoInvert: true,
         webGL: true,
     },
     cropExtend: {
@@ -51,6 +52,7 @@ export const FILTER_LIB: {
         getDialog: null,
         apply: null,
         inEmbed: false,
+        darkNoInvert: true,
     },
     curves: {
         lang: {
@@ -63,6 +65,7 @@ export const FILTER_LIB: {
         getDialog: null,
         apply: null,
         inEmbed: true,
+        darkNoInvert: true,
         webGL: true,
     },
     distort: {
@@ -76,6 +79,7 @@ export const FILTER_LIB: {
         getDialog: null,
         apply: null,
         inEmbed: true,
+        darkNoInvert: true,
         webGL: true,
     },
     flip: {
@@ -89,6 +93,7 @@ export const FILTER_LIB: {
         getDialog: null,
         apply: null,
         inEmbed: true,
+        darkNoInvert: true,
     },
     hueSaturation: {
         lang: {
@@ -129,6 +134,7 @@ export const FILTER_LIB: {
         getDialog: null,
         apply: null,
         inEmbed: true,
+        darkNoInvert: true,
         webGL: true,
     },
     resize: {
@@ -142,6 +148,7 @@ export const FILTER_LIB: {
         getDialog: null,
         apply: null,
         inEmbed: false,
+        darkNoInvert: true,
     },
     rotate: {
         lang: {
@@ -154,6 +161,7 @@ export const FILTER_LIB: {
         getDialog: null,
         apply: null,
         inEmbed: false,
+        darkNoInvert: true,
     },
     tiltShift: {
         lang: {
@@ -166,6 +174,7 @@ export const FILTER_LIB: {
         getDialog: null,
         apply: null,
         inEmbed: true,
+        darkNoInvert: true,
         webGL: true,
     },
     toAlpha: {
@@ -193,6 +202,7 @@ export const FILTER_LIB: {
         getDialog: null,
         apply: null,
         inEmbed: true,
+        darkNoInvert: true,
     },
     blur: {
         lang: {
@@ -233,6 +243,7 @@ export const FILTER_LIB: {
         getDialog: null,
         apply: null,
         inEmbed: true,
+        darkNoInvert: true,
     },
     noise: {
         lang: {
@@ -245,6 +256,7 @@ export const FILTER_LIB: {
         getDialog: null,
         apply: null,
         inEmbed: true,
+        darkNoInvert: true,
         webGL: true,
     },
     pattern: {
@@ -258,6 +270,7 @@ export const FILTER_LIB: {
         getDialog: null,
         apply: null,
         inEmbed: true,
+        darkNoInvert: true,
     },
     vanishPoint: {
         lang: {
@@ -270,5 +283,6 @@ export const FILTER_LIB: {
         getDialog: null,
         apply: null,
         inEmbed: true,
+        darkNoInvert: true,
     },
 };

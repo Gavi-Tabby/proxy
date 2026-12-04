@@ -3,6 +3,7 @@ import { PointerListener } from '../../../bb/input/pointer-listener';
 import { css } from '../../../bb/base/base';
 import { TCss } from '../../../bb/bb-types';
 import { Destroyer } from '../../../bb/base/base';
+import { getIconUrl } from '../../../icon/icon';
 
 // type all functions
 
@@ -117,7 +118,7 @@ export class TabRow {
                 BB.el({
                     tagName: 'span',
                     parent: result.el,
-                    className: 'dark-invert',
+                    className: pTabObj.image != getIconUrl('proxima-logo') ? 'dark-invert': '',
                     css: {
                         backgroundImage: `url("${pTabObj.image}")`,
                         backgroundSize: 'contain',

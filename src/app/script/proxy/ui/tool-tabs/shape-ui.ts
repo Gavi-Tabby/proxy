@@ -6,6 +6,7 @@ import { LANG } from '../../../language/language';
 import { TShapeToolMode, TShapeToolType } from '../../px-types';
 import { KlColorSlider } from '../components/px-color-slider';
 import { css } from '../../../bb/base/base';
+//import { showError } from '../modals/base/show-modal';
 
 /**
  * Shape Tool tab contents
@@ -197,6 +198,22 @@ export class ShapeUi {
             }
         };
 
+        const row0 = BB.el({
+            parent: this.rootEl,
+            content: [
+                "Warning! The ellipse and line tools will not be pixelated!"
+            ],
+            css: {
+                color: 'var(--active-highlight-color)',
+                fontSize: '0.6em',
+                height: '2em',
+                width: 'max-content',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'start',
+            },
+        })
+
         const row1 = BB.el({
             parent: this.rootEl,
             css: {
@@ -239,6 +256,10 @@ export class ShapeUi {
                 const split = id.split('-');
                 this.shape = split[0] as TShapeToolType;
                 this.mode = split[1] as TShapeToolMode;
+
+                // if (this.shape === 'ellipse') {
+                //     showError('Warning! the ellipse tool will not be pixelated!');
+                // }
 
                 css(this.fixedToggle.getElement(), {
                     display: this.shape === 'line' ? 'none' : '',
@@ -336,14 +357,14 @@ export class ShapeUi {
         });
 
         this.outwardsToggle = new Checkbox({
-            init: false,
+            init: true,
             label: LANG('shape-outwards'),
             name: 'enable-outwards',
         });
         row2.append(this.outwardsToggle.getElement());
 
         this.fixedToggle = new Checkbox({
-            init: false,
+            init: true,
             label: LANG('shape-fixed'),
             callback: () => {
                 updatePreviews();

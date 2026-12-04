@@ -126,10 +126,11 @@ export class SettingsUi {
             parent: this.rootEl,
             content: [
                 BB.el({
-                    content: [
-                        "Dark mode saves power! [icon]",
-                    ],
+                    content: ["Dark mode saves power! ", getIconSvg("energy-save", { height: 20 })],
                     css: {
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 5,
                         marginRight: 5,
                         marginBottom: 2,
                     },

@@ -85,6 +85,7 @@ const toolTextImg = getIconUrl('tool-text');
 const toolShapeImg = getIconUrl('tool-shape');
 const toolSelectImg = getIconUrl('tool-select');
 const tabSettingsImg = getIconUrl('tab-settings');
+const tabInfoImg = getIconUrl('proxima-logo');
 const tabLayersImg = getIconUrl('tab-layers');
 const tabEditImg = getIconUrl('tab-edit');
 importFilters();
@@ -327,7 +328,7 @@ export class KlApp {
                             mixModeStr: 'source-over',
                             hasClipping: false,
                             image: {
-                                fill: BB.ColorConverter.toRgbStr({
+                                fill: BB.ColorConverter.toRgbaStr({
                                     r: 255,
                                     g: 255,
                                     b: 255,
@@ -1598,6 +1599,7 @@ export class KlApp {
                     doLockAlpha: shapeUi.getDoLockAlpha(),
                 };
                 if (shapeUi.getShape() === 'line') {
+                    // betamarker
                     shapeObj.strokeRgb = this.pxColorSlider.getColor();
                     shapeObj.lineWidth = shapeUi.getLineWidth();
                     shapeObj.isAngleSnap = shapeUi.getIsSnap() || keyListener.isPressed('shift');
@@ -1622,6 +1624,10 @@ export class KlApp {
                     this.pxCanvas.setComposite(layerIndex, {
                         draw: (ctx) => {
                             KL.drawShape(ctx, shapeObj, selectionPath);
+                            if (shapeUi.getShape() === 'ellipse' || shapeObj.type === 'ellipse') {
+                                // doesn't work.
+                                showError("Warning! The Ellipse tool is not pixelated!\nuse at your own risk."); 
+                            }
                         },
                     });
                 }
@@ -1958,6 +1964,7 @@ export class KlApp {
             saveReminder: this.saveReminder,
             customAbout: p.aboutEl,
         });
+        const infoUi = new KL.InfoUi();
 
         mainTabRow = new KL.TabRow({
             initialId: 'brush',
@@ -2108,6 +2115,22 @@ export class KlApp {
                     },
                 },
                 {
+                    id: 'info',
+                    title: 'info',
+                    image: tabInfoImg,
+                    onOpen: () => {
+                        infoUi.getElement().style.display = 'block';
+                        // settingsTab.setIsVisible(true);
+                    },
+                    onClose: () => {
+                        infoUi.getElement().style.display = 'none';
+                        // settingsTab.setIsVisible(false);
+                    },
+                    css: {
+                        minWidth: 45,
+                    },
+                },
+                {
                     id: 'file',
                     label: LANG('tab-file'),
                     isVisible: !!fileUi,
@@ -2126,7 +2149,7 @@ export class KlApp {
                         fileUi.setIsVisible(false);
                     },
                     css: {
-                        padding: '0 7px',
+                        minWidth: 45,
                     },
                 },
                 {

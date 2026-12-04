@@ -55,6 +55,7 @@ import { SaveToComputer } from './storage/save-to-computer';
 import { BrushSettingService } from './brushes-ui/brush-setting-service';
 import { BoxToggle } from './ui/components/box-toggle';
 import { SettingsUi } from './ui/tool-tabs/settings-ui';
+import { InfoUi } from './ui/tool-tabs/info-ui';
 import { ToolspaceScroller } from './ui/components/toolspace-scroller';
 import { GradientUi } from './ui/tool-tabs/gradient-ui';
 import { drawGradient, GradientTool } from './image-operations/gradient-tool';
@@ -141,6 +142,7 @@ export const KL = {
     ShapeUi,
     FileUi,
     EditUi,
+    InfoUi,
     SettingsUi,
     LayersUi,
 };

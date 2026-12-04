@@ -1,9 +1,4 @@
 {
-  "name": "proxy-electron-bypass",
-  "version": "1.2.0",
-  "description": "A bypass because my school blocked LOCALHOST.",
-  "main":"src/index.html",
-  "author": "GavvTabb",
   "type": "module",
   "browserslist": [
     "defaults and fully supports es6-module",
