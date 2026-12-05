@@ -1,4 +1,9 @@
 Original code made by bitbof at <a href="https://klecks.org">klecks.org</a>
+
+<p align="center">
+<img src="./Screenshot.png" alt="a screenshot desplaying the app."><br>
+</p>
+
 # Changes
 - Larger canvas size
     - can go to 4096x4096 (may cause issues with image storage and recovery due to exessive sizes)
