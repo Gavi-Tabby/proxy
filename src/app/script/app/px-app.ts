@@ -85,7 +85,7 @@ const toolTextImg = getIconUrl('tool-text');
 const toolShapeImg = getIconUrl('tool-shape');
 const toolSelectImg = getIconUrl('tool-select');
 const tabSettingsImg = getIconUrl('tab-settings');
-const tabInfoImg = getIconUrl('proxima-logo');
+const tabInfoImg = getIconUrl('tab-info');
 const tabLayersImg = getIconUrl('tab-layers');
 const tabEditImg = getIconUrl('tab-edit');
 importFilters();

@@ -36,6 +36,18 @@ export function buildIcons(sourceDirectories) {
                 if (/\s(?:width|height)\s*=/i.test(root)) {
                     throw new Error(`Icon root cannot have width or height: "${entry.name}"`);
                 }
+                // if (/\sstroke\s*=/i.test(root)) {
+                //     let stringRoot = JSON.stringify(root);
+                //     let location = 0;
+                //     if (/\sstroke\s*=/i.test(root)) {
+                //         location = stringRoot.indexOf('stroke=');
+                //         let newRoot = stringRoot.replaceAll('stroke=', '');
+                //         let sub = newRoot.substring(location, (location + 7));
+                //         let superSub = sub.replaceAll('\\', '').replaceAll('"', '');
+                //         let removed = stringRoot.replaceAll(superSub, '#fff');
+                //         console.log(removed);
+                //     }
+                // }
                 iconEntries.push([name, svg]);
             });
     });

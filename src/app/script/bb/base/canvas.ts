@@ -129,12 +129,12 @@ export const createCheckerCanvas = function (size: number, isDark?: boolean): HT
     const canvas = size < 1 ? createCanvas(1, 1) : createCanvas(size * 2, size * 2);
     const ctx = BB.ctx(canvas);
     if (size < 1) {
-        ctx.fillStyle = 'rgb(128, 128, 128)';
+        ctx.fillStyle = 'rgb(52, 43, 61)';
         ctx.fillRect(0, 0, 1, 1);
     } else {
-        ctx.fillStyle = isDark ? 'rgb(90, 90, 90)' : 'rgb(255, 255, 255)';
+        ctx.fillStyle = 'rgb(47, 36, 58)';
         ctx.fillRect(0, 0, size * 2, size * 2);
-        ctx.fillStyle = isDark ? 'rgb(63, 63, 63)' : 'rgb(200, 200, 200)';
+        ctx.fillStyle = 'rgb(31, 25, 37)';
         ctx.fillRect(0, 0, size, size);
         ctx.fillRect(size, size, size * 2, size * 2);
     }
