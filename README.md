@@ -1,7 +1,7 @@
 Original code made by bitbof at <a href="https://klecks.org">klecks.org</a>
 
 <p align="center">
-Appearance:
+Appearance:<br>
 <img src="./Screenshot.png" alt="a screenshot desplaying the app."><br>
 </p>
 
